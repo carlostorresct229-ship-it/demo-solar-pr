@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Calificador Solar Puerto Rico — Demo 20 Empresas</title>
+  <meta name="description" content="Calcula tu ahorro solar frente a LUMA Energy (33.86¢/kWh), exención de 11.5% IVU y respaldo de batería en Puerto Rico en 60 segundos." />
+  <meta property="og:title" content="Pre-Calificador de Placas Solares y Batería — Puerto Rico" />
+  <meta property="og:description" content="Ahorro estimado frente a LUMA Energy, exención 11.5% IVU, Medición Neta y resumen listo para WhatsApp." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: var(--background, #f1f5f9);
+      --fg: var(--foreground, #0f172a);
+      --card-bg: var(--card, #ffffff);
+      --card-fg: var(--card-foreground, #0f172a);
+      --muted-bg: var(--muted, #f8fafc);
+      --muted-fg: var(--muted-foreground, #475569);
+      --border-col: var(--border, #cbd5e1);
+      --primary-col: var(--primary, #0f766e);
+      --primary-fg: var(--primary-foreground, #ffffff);
+      --success-col: var(--success, #15803d);
+      --warning-col: var(--warning, #b45309);
+      --error-col: var(--error, #b91c1c);
+      --info-col: var(--info, #1d4ed8);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .surface-card {
+      background-color: var(--card-bg);
+      color: var(--card-fg);
+      border: 1px solid var(--border-col);
+    }
+
+    .surface-muted {
+      background-color: var(--muted-bg);
+      border: 1px solid var(--border-col);
+    }
+
+    .choice-btn {
+      background-color: var(--card-bg);
+      color: var(--fg);
+      border: 1px solid var(--border-col);
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary-col);
+    }
+
+    .choice-btn.active {
+      background-color: var(--primary-col);
+      color: var(--primary-fg);
+      border-color: var(--primary-col);
+    }
+
+    .choice-btn.active .sub-label {
+      color: var(--primary-fg);
+      opacity: 0.9;
+    }
+
+    .choice-btn.active-warn {
+      background-color: var(--warning-col);
+      color: #ffffff;
+      border-color: var(--warning-col);
+    }
+
+    .choice-btn.active-warn .sub-label {
+      color: #ffffff;
+      opacity: 0.9;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary-col);
+    }
+
+    .badge-high {
+      background-color: color-mix(in srgb, var(--success-col) 14%, transparent);
+      color: var(--success-col);
+      border: 1px solid color-mix(in srgb, var(--success-col) 35%, transparent);
+    }
+
+    .badge-mid {
+      background-color: color-mix(in srgb, var(--warning-col) 14%, transparent);
+      color: var(--warning-col);
+      border: 1px solid color-mix(in srgb, var(--warning-col) 35%, transparent);
+    }
+
+    .badge-low {
+      background-color: color-mix(in srgb, var(--error-col) 12%, transparent);
+      color: var(--error-col);
+      border: 1px solid color-mix(in srgb, var(--error-col) 35%, transparent);
+    }
+
+    .badge-info {
+      background-color: color-mix(in srgb, var(--info-col) 12%, transparent);
+      color: var(--info-col);
+      border: 1px solid color-mix(in srgb, var(--info-col) 30%, transparent);
+    }
+
+    .primary-cta {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .primary-cta:hover {
+      background-color: #15803d;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:px-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Barra Modo Demo Agencia (20 Prospectos PR) -->
+    <div id="demoBar" class="surface-muted rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="badge-info text-xs font-semibold px-2.5 py-1 rounded-full">Modo Demo Agencia · Puerto Rico (20 empresas)</span>
+        <span class="text-xs text-[var(--muted-fg)]">Cambia el prospecto o usa <code>?empresa=clave</code>:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="companySelect" class="sr-only">Seleccionar empresa solar</label>
+        <select id="companySelect" class="surface-card text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5 outline-none cursor-pointer w-full sm:w-auto">
+          <optgroup label="Lote 1 — Puerto Rico (1–10)">
+            <option value="jcsolar">1. JC Solar Solution LLC (Mayagüez)</option>
+            <option value="solarbattery">2. Solar Battery Center PR (San Juan)</option>
+            <option value="tuplanta">3. Tu Planta PR Solar (SJ · Bayamón · Ponce)</option>
+            <option value="solartrade">4. Solar Trade PR (78 Municipios)</option>
+            <option value="solaria">5. Solaria Solar PR (San Juan)</option>
+            <option value="caribbean">6. Caribbean Solar Energy (Santa Isabel)</option>
+            <option value="wiloelectric">7. WILO Electric (Toda la Isla)</option>
+            <option value="maximo">8. Maximo Energy (Aguadilla)</option>
+            <option value="kilowatt">9. Kilowatt PR LLC (Aguada / Oeste)</option>
+            <option value="acme">10. Acme Solar LLC (Rescate / San Juan)</option>
+          </optgroup>
+          <optgroup label="Lote 2 — Puerto Rico (11–20)">
+            <option value="hybridenergy">11. Hybrid Energy PR (Caguas / Toda la Isla)</option>
+            <option value="solarelectric">12. Solar &amp; Electric System PR (Toda la Isla)</option>
+            <option value="solarexperts">13. Solar Experts Puerto Rico (Guaynabo)</option>
+            <option value="puraenergia">14. Pura Energía Inc. (Aguadilla · Caguas)</option>
+            <option value="juapi">15. JUAPI Energy (Caguas / San Juan)</option>
+            <option value="energydepot">16. Energy Depot PR (San Juan)</option>
+            <option value="enertek">17. Enertek Fotovoltaica (Toda la Isla)</option>
+            <option value="solarroots">18. Solar Roots LLC (Caguas)</option>
+            <option value="tec787">19. Tec787 LLC (78 Municipios)</option>
+            <option value="starsolar">20. Star Solar PR (Guaynabo)</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <!-- Encabezado de Marca -->
+    <header class="surface-card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-1.5">
+            <span id="brandBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-md badge-high">JC Solar Solution LLC</span>
+            <span id="brandLocation" class="text-xs text-[var(--muted-fg)]">Mayagüez · Cobertura en los 78 municipios</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Pre-Calificador de Placas Solares y Batería</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-fg)] mt-1">
+            Calcula tu ahorro estimado frente a <strong class="text-[var(--fg)]">LUMA Energy (33.86¢/kWh)</strong>, exención de <strong class="text-[var(--fg)]">11.5% IVU</strong> y respaldo ante apagones en menos de 60 segundos.
+          </p>
+        </div>
+        <div class="surface-muted rounded-xl px-3.5 py-2.5 text-left sm:text-right shrink-0">
+          <div class="text-xs text-[var(--muted-fg)]">Tarifa referencial LUMA</div>
+          <div class="text-base font-bold">33.86¢ / kWh</div>
+          <div class="text-xs text-[var(--muted-fg)]">Medición Neta Ley 10-2024</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cuerpo Principal: 2 Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Columna Izquierda: Inputs -->
+      <section class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-5">
+
+        <!-- Paso 1: Tipo de solicitud (Filtro Anti-Curiosos) -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">1. ¿Qué tipo de proyecto necesitas?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="projectTypeGroup">
+            <button type="button" data-type="casa" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Placas + Batería (Casa)</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Respaldo ante apagones y ahorro</div>
+            </button>
+            <button type="button" data-type="comercial" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Comercial / Negocio</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Locales, oficinas, almacenes</div>
+            </button>
+            <button type="button" data-type="rescate" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Solo Batería / Rescate Solar</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Expansión o instalador cerrado (Sunnova)</div>
+            </button>
+            <button type="button" data-type="gratis" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Busco "placas gratis"</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Programas de gobierno / fondos</div>
+            </button>
+          </div>
+
+          <!-- Alerta educativa anti-placas-gratis -->
+          <div id="freeAlert" class="hidden mt-3 rounded-xl p-3.5 badge-mid space-y-2">
+            <div class="text-xs sm:text-sm font-semibold">Aviso importante para residentes de Puerto Rico (2026–2027)</div>
+            <p class="text-xs leading-relaxed">
+              Actualmente <strong>no existen programas activos de "placas gratis"</strong> (los fondos federales DOE PR-ERF y CDBG-MIT de Vivienda cerraron) y el crédito federal residencial del 30% (Sec. 25D) expiró el 31 de diciembre de 2025.
+            </p>
+            <p class="text-xs leading-relaxed">
+              Si buscas instalar con <strong>$0 de pronto</strong>, la alternativa real vigente es un <strong>Lease / PPA</strong> o compra con <strong>exención del 11.5% de IVU</strong>.
+            </p>
+            <div class="pt-1">
+              <button type="button" id="switchToLeaseBtn" class="text-xs font-semibold underline cursor-pointer">
+                Evaluar opción real con $0 pronto (Lease / PPA) →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 2: Factura LUMA -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="lumaBill" class="text-sm font-semibold">2. ¿Cuánto pagas mensual a LUMA?</label>
+            <div class="text-right">
+              <span id="billDisplay" class="text-lg font-bold text-[var(--primary-col)]">$320</span>
+              <span class="text-xs text-[var(--muted-fg)]">USD / mes</span>
+            </div>
+          </div>
+          <input id="lumaBill" type="range" min="80" max="1500" step="10" value="320" class="w-full cursor-pointer" />
+          <div class="flex justify-between text-xs text-[var(--muted-fg)] mt-1">
+            <span>$80</span>
+            <span id="kwhEstimate" class="font-medium text-[var(--fg)]">≈ 945 kWh / mes</span>
+            <span>$1,500+</span>
+          </div>
+        </div>
+
+        <!-- Paso 3: Tipo de techo -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">3. Tipo de techo o propiedad</label>
+          <div class="grid grid-cols-3 gap-2" id="roofGroup">
+            <button type="button" data-roof="concreto" class="choice-btn rounded-xl p-2.5 text-center cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">Concreto</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)]">Losa</div>
+            </button>
+            <button type="button" data-roof="zinc" class="choice-btn rounded-xl p-2.5 text-center cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">Zinc</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)]">Galvalume</div>
+            </button>
+            <button type="button" data-roof="apartamento" class="choice-btn rounded-xl p-2.5 text-center cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">Apto.</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)]">Batería indoor</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 4: Nivel de respaldo -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">4. Respaldo deseado ante apagones</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="backupGroup">
+            <button type="button" data-backup="esencial" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Respaldo Esencial (1 Batería)</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Nevera, luces, internet, abanicos, 1 A/C (10–14 kWh)</div>
+            </button>
+            <button type="button" data-backup="completo" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Casa Completa (2+ Baterías)</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Varios A/C y cargas pesadas (20–27 kWh)</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 5: Modalidad -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">5. ¿Cómo prefieres adquirir el sistema?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="payGroup">
+            <button type="button" data-pay="compra" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Compra / Financiamiento</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Eres dueño + exención 11.5% IVU y CRIM</div>
+            </button>
+            <button type="button" data-pay="lease" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Lease / PPA ($0 pronto)</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Cuota mensual fija (estructura Sec. 48E)</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 6: Datos del cliente -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="clientName" class="block text-xs font-semibold mb-1">Tu nombre</label>
+            <input id="clientName" type="text" placeholder="Ej. Luis Rivera" class="surface-card w-full rounded-lg px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="clientTown" class="block text-xs font-semibold mb-1">Pueblo en Puerto Rico</label>
+            <select id="clientTown" class="surface-card w-full rounded-lg px-3 py-2 text-sm outline-none">
+              <option value="San Juan">San Juan</option>
+              <option value="Bayamón">Bayamón</option>
+              <option value="Carolina">Carolina</option>
+              <option value="Ponce">Ponce</option>
+              <option value="Caguas">Caguas</option>
+              <option value="Guaynabo">Guaynabo</option>
+              <option value="Mayagüez">Mayagüez</option>
+              <option value="Aguadilla">Aguadilla</option>
+              <option value="Aguada">Aguada</option>
+              <option value="Santa Isabel">Santa Isabel</option>
+              <option value="Arecibo">Arecibo</option>
+              <option value="Dorado">Dorado</option>
+              <option value="Trujillo Alto">Trujillo Alto</option>
+              <option value="Humacao">Humacao</option>
+              <option value="Fajardo">Fajardo</option>
+              <option value="Otro pueblo de PR">Otro pueblo de PR</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Columna Derecha: Resultados y WhatsApp -->
+      <aside class="lg:col-span-5 space-y-4">
+
+        <!-- Tarjeta de Calificación + KPIs -->
+        <div class="surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-fg)]">Diagnóstico Previo</span>
+            <span id="leadBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full badge-high">Lead Calificado · Prioridad Alta</span>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="surface-muted rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-fg)]">Ahorro mensual est.</div>
+              <div id="kpiMonthly" class="text-lg sm:text-xl font-bold mt-0.5">$250 / mes</div>
+              <div id="kpiFiveYear" class="text-xs text-[var(--muted-fg)] mt-0.5">$15,000 en 5 años</div>
+            </div>
+            <div class="surface-muted rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-fg)]">Sistema sugerido</div>
+              <div id="kpiSystem" class="text-lg sm:text-xl font-bold mt-0.5">6.6 kWp</div>
+              <div id="kpiDetails" class="text-xs text-[var(--muted-fg)] mt-0.5">12 placas + 14 kWh bat.</div>
+            </div>
+            <div class="surface-muted rounded-xl p-3">
+              <div id="kpiIvuLabel" class="text-xs text-[var(--muted-fg)]">Exención IVU (11.5%)</div>
+              <div id="kpiIvu" class="text-lg sm:text-xl font-bold text-[var(--success-col)] mt-0.5">$3,250</div>
+              <div id="kpiIvuNote" class="text-xs text-[var(--muted-fg)] mt-0.5">Sec. 4030.17 + exento CRIM</div>
+            </div>
+            <div class="surface-muted rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-fg)]">Bono VPP / CBES LUMA</div>
+              <div id="kpiVpp" class="text-lg sm:text-xl font-bold mt-0.5">$280–$520</div>
+              <div class="text-xs text-[var(--muted-fg)] mt-0.5">Est. anual (hasta FY 2028)</div>
+            </div>
+          </div>
+
+          <!-- Comparativa Visual LUMA vs Solar -->
+          <div class="space-y-2 pt-1">
+            <div class="flex justify-between text-xs font-medium">
+              <span>Factura actual LUMA</span>
+              <span id="barLumaLabel">$320/mes</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full surface-muted overflow-hidden">
+              <div id="barLuma" class="h-full rounded-full" style="width: 100%; background-color: var(--error-col);"></div>
+            </div>
+
+            <div class="flex justify-between text-xs font-medium pt-1">
+              <span id="barSolarTitle">Factura residual LUMA (Medición Neta)</span>
+              <span id="barSolarLabel">$70/mes</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full surface-muted overflow-hidden">
+              <div id="barSolar" class="h-full rounded-full" style="width: 22%; background-color: var(--success-col);"></div>
+            </div>
+          </div>
+
+          <!-- Nota de inversión / rango -->
+          <div id="investmentBox" class="surface-muted rounded-xl p-3 text-xs leading-relaxed text-[var(--muted-fg)]">
+            Inversión referencial llave en mano (con batería): <strong id="invRange" class="text-[var(--fg)]">$25,500 – $30,800 USD</strong>. Sujeta a inspección de techo, panel eléctrico y consumo anual.
+          </div>
+        </div>
+
+        <!-- Tarjeta de Envío a WhatsApp -->
+        <div class="surface-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Resumen listo para WhatsApp</h2>
+            <span id="waTargetTag" class="text-xs text-[var(--muted-fg)]">+1 (787) 900-4414</span>
+          </div>
+
+          <pre id="waPreview" class="surface-muted rounded-xl p-3 text-xs whitespace-pre-wrap font-sans leading-relaxed text-[var(--fg)]"></pre>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <a id="waButton" href="#" target="_blank" rel="noopener noreferrer" class="primary-cta flex-1 text-center text-sm font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
+              Enviar resumen por WhatsApp
+            </a>
+            <button type="button" id="copyBtn" class="choice-btn text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer">
+              Copiar
+            </button>
+          </div>
+
+          <p id="filterNote" class="text-xs text-[var(--muted-fg)] leading-relaxed">
+            El asesor recibe factura, pueblo, techo y modalidad antes de llamar — evitando cotizaciones a curiosos.
+          </p>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Pie Legal / Transparencia -->
+    <footer class="text-center text-xs text-[var(--muted-fg)] pb-4 px-2">
+      Estimación referencial basada en tarifa residencial LUMA Energy (33.86¢/kWh, Q4 2026), exención del 11.5% IVU (Sec. 4030.17) y Medición Neta (Ley 10-2024). Demo interactivo preparado para empresas solares de Puerto Rico.
+    </footer>
+  </div>
+
+  <script>
+    const COMPANIES = {
+      // Lote 1 (1–10)
+      jcsolar: {
+        name: "JC Solar Solution LLC",
+        location: "Mayagüez · Cobertura en los 78 municipios",
+        wa: "17879004414",
+        waDisplay: "+1 (787) 900-4414",
+        fallbackUrl: "https://jcsolarpr.com/",
+        defaultTown: "Mayagüez",
+        defaultType: "casa"
+      },
+      solarbattery: {
+        name: "Solar Battery Center PR",
+        location: "Santurce, San Juan · Desde 2010",
+        wa: "17873927934",
+        waDisplay: "+1 (787) 392-7934",
+        fallbackUrl: "https://solarbatterycenterpr.com/",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      tuplanta: {
+        name: "Tu Planta PR Solar",
+        location: "San Juan · Bayamón · Ponce",
+        wa: "17873030600",
+        waDisplay: "+1 (787) 303-0600",
+        fallbackUrl: "https://ponce.tuplantaprsolar.com/",
+        defaultTown: "Ponce",
+        defaultType: "casa"
+      },
+      solartrade: {
+        name: "Solar Trade Puerto Rico",
+        location: "Cobertura en los 78 municipios",
+        wa: "17876581651",
+        waDisplay: "+1 (787) 658-1651",
+        fallbackUrl: "https://solartrade.com/cotiza/",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      solaria: {
+        name: "Solaria Solar Puerto Rico",
+        location: "San Juan · Bayamón · Carolina · Ponce · Caguas",
+        wa: "17874254885",
+        waDisplay: "+1 (787) 425-4885",
+        fallbackUrl: "https://solariasolar.com.pr/contacto/",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      caribbean: {
+        name: "Caribbean Solar Energy LLC",
+        location: "Santa Isabel · Residencial y Comercial",
+        wa: "17876436767",
+        waDisplay: "+1 (787) 643-6767",
+        fallbackUrl: "https://caribbeansolarenergypr.com/",
+        defaultTown: "Santa Isabel",
+        defaultType: "casa"
+      },
+      wiloelectric: {
+        name: "WILO Electric",
+        location: "Toda la isla · Electricista Licenciado",
+        wa: "",
+        waDisplay: "Formulario / WhatsApp en wiloelectric.com",
+        fallbackUrl: "https://wiloelectric.com/",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      maximo: {
+        name: "Maximo Energy",
+        location: "Aguadilla · Residencial y Comercial",
+        wa: "17878918080",
+        waDisplay: "+1 (787) 891-8080",
+        fallbackUrl: "https://www.maximoenergy.com/",
+        defaultTown: "Aguadilla",
+        defaultType: "casa"
+      },
+      kilowatt: {
+        name: "Kilowatt PR LLC",
+        location: "Aguada · Área Oeste y 78 Municipios",
+        wa: "17872522623",
+        waDisplay: "+1 (787) 252-2623",
+        fallbackUrl: "https://www.kilowattpr.com/contacto/",
+        defaultTown: "Aguada",
+        defaultType: "casa"
+      },
+      acme: {
+        name: "Acme Solar LLC",
+        location: "San Juan · Rescate Solar y Baterías",
+        wa: "17874006124",
+        waDisplay: "+1 (787) 400-6124",
+        fallbackUrl: "https://www.acmesolarpr.com/contactos/",
+        defaultTown: "San Juan",
+        defaultType: "rescate"
+      },
+
+      // Lote 2 (11–20)
+      hybridenergy: {
+        name: "Hybrid Energy PR",
+        location: "Caguas · Puerto Rico, Vieques y Culebra",
+        wa: "17876644433",
+        waDisplay: "+1 (787) 664-4433",
+        fallbackUrl: "https://www.hybridenergypr.com/contacto/",
+        defaultTown: "Caguas",
+        defaultType: "casa"
+      },
+      solarelectric: {
+        name: "Solar & Electric System PR",
+        location: "Toda la isla · Contratista Eléctrico Licenciado",
+        wa: "17875532772",
+        waDisplay: "+1 (787) 553-2772",
+        fallbackUrl: "https://solarandelectricsystem.com/",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      solarexperts: {
+        name: "Solar Experts Puerto Rico",
+        location: "Guaynabo · Toda la Isla",
+        wa: "17873370303",
+        waDisplay: "+1 (787) 337-0303",
+        fallbackUrl: "https://solarexpertspr.com/contactanos",
+        defaultTown: "Guaynabo",
+        defaultType: "casa"
+      },
+      puraenergia: {
+        name: "Pura Energía Inc.",
+        location: "Aguadilla · Caguas · Toda la Isla",
+        wa: "17872309070",
+        waDisplay: "+1 (787) 230-9070",
+        fallbackUrl: "https://puraenergiapr.com/contacto/",
+        defaultTown: "Aguadilla",
+        defaultType: "casa"
+      },
+      juapi: {
+        name: "JUAPI Energy",
+        location: "Caguas · San Juan · 3,000+ Instalaciones",
+        wa: "17875000400",
+        waDisplay: "+1 (787) 500-0400",
+        fallbackUrl: "https://juapi.com/",
+        defaultTown: "Caguas",
+        defaultType: "casa"
+      },
+      energydepot: {
+        name: "Energy Depot PR",
+        location: "San Juan · Baterías e Instalaciones 24/7",
+        wa: "17879788585",
+        waDisplay: "+1 (787) 978-8585",
+        fallbackUrl: "https://www.energydepotpr.com/contacto",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      enertek: {
+        name: "Enertek Fotovoltaica",
+        location: "Toda la Isla · 14 Años · NABCEP Certified",
+        wa: "19392934571",
+        waDisplay: "+1 (939) 293-4571",
+        fallbackUrl: "https://enertek.solar/contacto",
+        defaultTown: "San Juan",
+        defaultType: "casa"
+      },
+      solarroots: {
+        name: "Solar Roots LLC",
+        location: "Caguas · Consolidated Mall · Capital 100% Local",
+        wa: "17876870104",
+        waDisplay: "+1 (787) 687-0104",
+        fallbackUrl: "https://solarrootspr.com/contacto-placas-solares-puerto-rico/",
+        defaultTown: "Caguas",
+        defaultType: "casa"
+      },
+      tec787: {
+        name: "Tec787 LLC",
+        location: "78 Municipios · Sistemas Solares y Litio desde 2018",
+        wa: "17879222116",
+        waDisplay: "+1 (787) 922-2116",
+        fallbackUrl: "https://www.tec787.com/",
+        defaultTown: "Bayamón",
+        defaultType: "casa"
+      },
+      starsolar: {
+        name: "Star Solar PR",
+        location: "Guaynabo · Solar, Baterías y Financiamiento",
+        wa: "17876066500",
+        waDisplay: "+1 (787) 606-6500",
+        fallbackUrl: "https://starsolarpr.com/contacto",
+        defaultTown: "Guaynabo",
+        defaultType: "casa"
+      }
+    };
+
+    const LUMA_RATE = 0.3386; // USD / kWh (Q4 2026)
+
+    const state = {
+      companyKey: "jcsolar",
+      projectType: "casa",
+      bill: 320,
+      roof: "concreto",
+      backup: "esencial",
+      pay: "compra",
+      name: "",
+      town: "Mayagüez"
+    };
+
+    const el = {
+      companySelect: document.getElementById("companySelect"),
+      brandBadge: document.getElementById("brandBadge"),
+      brandLocation: document.getElementById("brandLocation"),
+      freeAlert: document.getElementById("freeAlert"),
+      switchToLeaseBtn: document.getElementById("switchToLeaseBtn"),
+      lumaBill: document.getElementById("lumaBill"),
+      billDisplay: document.getElementById("billDisplay"),
+      kwhEstimate: document.getElementById("kwhEstimate"),
+      clientName: document.getElementById("clientName"),
+      clientTown: document.getElementById("clientTown"),
+      leadBadge: document.getElementById("leadBadge"),
+      kpiMonthly: document.getElementById("kpiMonthly"),
+      kpiFiveYear: document.getElementById("kpiFiveYear"),
+      kpiSystem: document.getElementById("kpiSystem"),
+      kpiDetails: document.getElementById("kpiDetails"),
+      kpiIvuLabel: document.getElementById("kpiIvuLabel"),
+      kpiIvu: document.getElementById("kpiIvu"),
+      kpiIvuNote: document.getElementById("kpiIvuNote"),
+      kpiVpp: document.getElementById("kpiVpp"),
+      barLumaLabel: document.getElementById("barLumaLabel"),
+      barSolarTitle: document.getElementById("barSolarTitle"),
+      barSolarLabel: document.getElementById("barSolarLabel"),
+      barSolar: document.getElementById("barSolar"),
+      investmentBox: document.getElementById("investmentBox"),
+      waTargetTag: document.getElementById("waTargetTag"),
+      waPreview: document.getElementById("waPreview"),
+      waButton: document.getElementById("waButton"),
+      copyBtn: document.getElementById("copyBtn"),
+      filterNote: document.getElementById("filterNote")
+    };
+
+    function fmtUSD(n) {
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function updateButtonGroup(selector, attr, currentVal, warnVal = null) {
+      document.querySelectorAll(selector).forEach(btn => {
+        btn.classList.remove("active", "active-warn");
+        const val = btn.getAttribute(attr);
+        if (val === currentVal) {
+          btn.classList.add(warnVal && val === warnVal ? "active-warn" : "active");
+        }
+      });
+    }
+
+    function updateAllButtons() {
+      updateButtonGroup("#projectTypeGroup button", "data-type", state.projectType, "gratis");
+      updateButtonGroup("#roofGroup button", "data-roof", state.roof);
+      updateButtonGroup("#backupGroup button", "data-backup", state.backup);
+      updateButtonGroup("#payGroup button", "data-pay", state.pay);
+    }
+
+    function applyCompany(key, overrideDefaults = true) {
+      const comp = COMPANIES[key] || COMPANIES.jcsolar;
+      state.companyKey = key in COMPANIES ? key : "jcsolar";
+      el.companySelect.value = state.companyKey;
+      el.brandBadge.textContent = comp.name;
+      el.brandLocation.textContent = comp.location;
+      el.waTargetTag.textContent = comp.waDisplay;
+
+      if (overrideDefaults) {
+        state.town = comp.defaultTown;
+        el.clientTown.value = comp.defaultTown;
+        state.projectType = comp.defaultType;
+      }
+      updateAllButtons();
+      calculate();
+    }
+
+    function calculate() {
+      const comp = COMPANIES[state.companyKey];
+      const bill = Number(state.bill);
+      const kwhMonth = Math.round(bill / LUMA_RATE);
+
+      el.billDisplay.textContent = fmtUSD(bill);
+      el.kwhEstimate.textContent = `≈ ${kwhMonth.toLocaleString("en-US")} kWh / mes`;
+
+      if (state.projectType === "gratis") {
+        el.freeAlert.classList.remove("hidden");
+      } else {
+        el.freeAlert.classList.add("hidden");
+      }
+
+      let kwp = Math.max(3.3, Math.round((kwhMonth / 135) * 10) / 10);
+      let panels = Math.max(6, Math.round((kwp * 1000) / 550));
+      let batKwh = state.backup === "completo" ? 27 : 13.5;
+
+      if (state.roof === "apartamento") {
+        kwp = 0;
+        panels = 0;
+        batKwh = state.backup === "completo" ? 10 : 5;
+      } else if (state.projectType === "rescate") {
+        kwp = 0;
+        panels = 0;
+        batKwh = state.backup === "completo" ? 20 : 13.5;
+      } else if (state.projectType === "comercial" && bill >= 600) {
+        batKwh = state.backup === "completo" ? 40 : 20;
+      }
+
+      const pvCost = kwp * 2550;
+      const batCost = batKwh * 820;
+      const baseCost = state.roof === "apartamento"
+        ? (state.backup === "completo" ? 9500 : 5200)
+        : (state.projectType === "rescate" ? Math.max(9800, batCost + 1800) : pvCost + batCost);
+
+      const lowCost = baseCost * 0.90;
+      const highCost = baseCost * 1.12;
+      const ivuSaved = baseCost * 0.115;
+
+      let offsetRatio = 0.80;
+      if (state.roof === "apartamento" || state.projectType === "rescate") {
+        offsetRatio = 0.20;
+      } else if (state.pay === "lease") {
+        offsetRatio = 0.30;
+      }
+
+      const monthlySave = state.projectType === "gratis" ? 0 : Math.max(0, Math.round(bill * offsetRatio));
+      const residualLuma = Math.max(12, bill - monthlySave);
+      const fiveYearSave = monthlySave * 60;
+
+      const vppLow = Math.round(batKwh * 18);
+      const vppHigh = Math.round(batKwh * 36);
+
+      el.leadBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full";
+      let statusText = "";
+      let isFiltered = false;
+
+      if (state.projectType === "gratis") {
+        el.leadBadge.classList.add("badge-low");
+        statusText = "Filtrado · Busca 'Placas Gratis'";
+        isFiltered = true;
+      } else if (bill < 150 && state.projectType !== "rescate" && state.roof !== "apartamento") {
+        el.leadBadge.classList.add("badge-mid");
+        statusText = "Evaluación Previa · Factura Baja";
+      } else if (bill >= 220 || state.projectType === "comercial" || state.projectType === "rescate") {
+        el.leadBadge.classList.add("badge-high");
+        statusText = "Lead Calificado · Prioridad Alta";
+      } else {
+        el.leadBadge.classList.add("badge-mid");
+        statusText = "Lead Calificado · Moderado";
+      }
+      el.leadBadge.textContent = statusText;
+
+      if (state.projectType === "gratis") {
+        el.kpiMonthly.textContent = "No aplica";
+        el.kpiFiveYear.textContent = "Fondos públicos cerrados";
+        el.kpiSystem.textContent = "—";
+        el.kpiDetails.textContent = "Evalúa Lease $0 pronto";
+        el.kpiIvuLabel.textContent = "Crédito 25D (30%)";
+        el.kpiIvu.textContent = "Expiró";
+        el.kpiIvuNote.textContent = "Venció el 31 dic 2025";
+        el.kpiVpp.textContent = "—";
+      } else {
+        el.kpiMonthly.textContent = `${fmtUSD(monthlySave)} / mes`;
+        el.kpiFiveYear.textContent = `${fmtUSD(fiveYearSave)} en 5 años`;
+
+        if (kwp > 0) {
+          el.kpiSystem.textContent = `${kwp.toFixed(1)} kWp`;
+          el.kpiDetails.textContent = `${panels} placas + ${batKwh} kWh bat.`;
+        } else {
+          el.kpiSystem.textContent = `${batKwh} kWh`;
+          el.kpiDetails.textContent = state.roof === "apartamento" ? "Batería respaldo indoor" : "Expansión / Rescate";
+        }
+
+        if (state.pay === "lease") {
+          el.kpiIvuLabel.textContent = "Pronto requerido";
+          el.kpiIvu.textContent = "$0 USD";
+          el.kpiIvuNote.textContent = "Estructura TPO / Sec. 48E";
+        } else {
+          el.kpiIvuLabel.textContent = "Exención IVU (11.5%)";
+          el.kpiIvu.textContent = fmtUSD(ivuSaved);
+          el.kpiIvuNote.textContent = "Sec. 4030.17 + exento CRIM";
+        }
+
+        el.kpiVpp.textContent = `${fmtUSD(vppLow)}–${fmtUSD(vppHigh)}`;
+      }
+
+      el.barLumaLabel.textContent = `${fmtUSD(bill)}/mes`;
+      const residualPct = state.projectType === "gratis" ? 100 : Math.max(8, Math.round((residualLuma / bill) * 100));
+      el.barSolar.style.width = `${residualPct}%`;
+      if (state.pay === "lease" && state.projectType !== "gratis") {
+        el.barSolarTitle.textContent = "Pago estimado total (Lease + cargo LUMA)";
+        el.barSolarLabel.textContent = `${fmtUSD(residualLuma)}/mes`;
+      } else if (state.projectType === "rescate" || state.roof === "apartamento") {
+        el.barSolarTitle.textContent = "LUMA estimado con gestión de batería";
+        el.barSolarLabel.textContent = `${fmtUSD(residualLuma)}/mes`;
+      } else {
+        el.barSolarTitle.textContent = "Factura residual LUMA (Medición Neta)";
+        el.barSolarLabel.textContent = state.projectType === "gratis" ? `${fmtUSD(bill)}/mes` : `${fmtUSD(residualLuma)}/mes`;
+      }
+
+      if (state.projectType === "gratis") {
+        el.investmentBox.innerHTML = `<strong class="text-[var(--fg)]">Filtro activo:</strong> Este prospecto busca "placas gratis". La micro-app educa al usuario antes de que sature el WhatsApp del equipo comercial.`;
+      } else if (state.pay === "lease") {
+        el.investmentBox.innerHTML = `Modalidad <strong class="text-[var(--fg)]">Lease / PPA ($0 pronto)</strong>: permite instalar sin desembolso inicial. El instalador confirma elegibilidad de crédito y techo en 5 minutos.`;
+      } else {
+        el.investmentBox.innerHTML = `Inversión referencial llave en mano: <strong class="text-[var(--fg)]">${fmtUSD(lowCost)} – ${fmtUSD(highCost)} USD</strong> (ahorras aprox. ${fmtUSD(ivuSaved)} en IVU). Sujeta a inspección técnica.`;
+      }
+
+      const typeNames = {
+        casa: "Placas Solares + Batería (Residencial)",
+        comercial: "Sistema Solar Comercial",
+        rescate: "Solo Batería / Expansión o Rescate Solar",
+        gratis: "Consulta sobre opciones reales (antes buscaba placas gratis)"
+      };
+      const roofNames = {
+        concreto: "Techo de Concreto (Losa)",
+        zinc: "Techo de Zinc / Galvalume",
+        apartamento: "Apartamento / Condominio"
+      };
+      const backupNames = {
+        esencial: "Respaldo Esencial (1 batería)",
+        completo: "Casa Completa (2+ baterías)"
+      };
+      const payNames = {
+        compra: "Compra / Financiamiento propio",
+        lease: "Lease / PPA ($0 pronto)"
+      };
+
+      const clientLabel = state.name.trim() ? state.name.trim() : "Cliente interesado";
+      const sysLine = kwp > 0 ? `${kwp.toFixed(1)} kWp (${panels} placas) + ${batKwh} kWh batería` : `Batería ${batKwh} kWh`;
+
+      const message = isFiltered
+        ? `Hola equipo de ${comp.name}, soy ${clientLabel} desde ${state.town}. Estaba buscando información sobre programas de placas, pero vi en su calculadora que los fondos públicos cerraron y me gustaría conocer opciones reales de financiamiento o Lease ($0 pronto) para mi factura de LUMA de ${fmtUSD(bill)}/mes.`
+        : `Hola equipo de ${comp.name}, completé el pre-calificador solar en su página:\n\n• Nombre: ${clientLabel}\n• Pueblo: ${state.town}\n• Proyecto: ${typeNames[state.projectType]}\n• Factura LUMA: ${fmtUSD(bill)}/mes (≈ ${kwhMonth} kWh)\n• Propiedad: ${roofNames[state.roof]}\n• Respaldo: ${backupNames[state.backup]}\n• Modalidad: ${payNames[state.pay]}\n• Sistema sugerido: ${sysLine}\n\nQuisiera coordinar una evaluación formal.`;
+
+      el.waPreview.textContent = message;
+
+      if (comp.wa) {
+        el.waButton.href = `https://wa.me/${comp.wa}?text=${encodeURIComponent(message)}`;
+        el.waButton.textContent = isFiltered ? "Consultar opciones reales por WhatsApp" : "Enviar resumen por WhatsApp";
+      } else {
+        el.waButton.href = comp.fallbackUrl;
+        el.waButton.textContent = "Ir al contacto de " + comp.name;
+      }
+
+      el.filterNote.textContent = isFiltered
+        ? "Vista dueño de empresa: este lead quedó educado automáticamente sin consumir tiempo de tu vendedor."
+        : "Vista dueño de empresa: recibes factura de LUMA, pueblo, techo y modalidad antes de hacer la llamada.";
+    }
+
+    el.companySelect.addEventListener("change", (e) => applyCompany(e.target.value, true));
+
+    document.querySelectorAll("#projectTypeGroup button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.projectType = btn.getAttribute("data-type");
+        updateAllButtons();
+        calculate();
+      });
+    });
+
+    el.switchToLeaseBtn.addEventListener("click", () => {
+      state.projectType = "casa";
+      state.pay = "lease";
+      updateAllButtons();
+      calculate();
+    });
+
+    document.querySelectorAll("#roofGroup button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.roof = btn.getAttribute("data-roof");
+        updateAllButtons();
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("#backupGroup button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.backup = btn.getAttribute("data-backup");
+        updateAllButtons();
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("#payGroup button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.pay = btn.getAttribute("data-pay");
+        updateAllButtons();
+        calculate();
+      });
+    });
+
+    el.lumaBill.addEventListener("input", (e) => {
+      state.bill = Number(e.target.value);
+      calculate();
+    });
+
+    el.clientName.addEventListener("input", (e) => {
+      state.name = e.target.value;
+      calculate();
+    });
+
+    el.clientTown.addEventListener("change", (e) => {
+      state.town = e.target.value;
+      calculate();
+    });
+
+    el.copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el.waPreview.textContent);
+        const orig = el.copyBtn.textContent;
+        el.copyBtn.textContent = "Copiado ✓";
+        setTimeout(() => { el.copyBtn.textContent = orig; }, 1600);
+      } catch {
+        el.copyBtn.textContent = "Copia manual";
+      }
+    });
+
+    // Inicialización con soporte ?empresa= y ?clean=1 (oculta barra demo al enviar link directo)
+    const params = new URLSearchParams(window.location.search);
+    const paramCompany = (params.get("empresa") || "").toLowerCase();
+    if (params.get("clean") === "1") {
+      document.getElementById("demoBar").classList.add("hidden");
+    }
+    applyCompany(paramCompany in COMPANIES ? paramCompany : "jcsolar", true);
+  </script>
+</body>
+</html>
